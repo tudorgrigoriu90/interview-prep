@@ -45,7 +45,20 @@ const rounds = parts.map(block => {
   return { name: nameLine.trim(), qs };
 });
 
-const data = { intro: marked.parse(preamble), rounds };
+// Beginner explanations, one "## ID. title" section per question
+const exp = readFileSync(new URL('./explicatii.md', import.meta.url), 'utf8');
+const expParts = exp.split(/^## (?=[A-Z]\d+\. )/m);
+const expIntro = expParts.shift().replace(/^# .*\n/, '').replace(/^\s*\n?.*·.*\n/, '');
+const explain = Object.fromEntries(expParts.map(p => {
+  const id = p.match(/^([A-Z]\d+)\./)[1];
+  return [id, marked.parse(p.split('\n').slice(1).join('\n').trim())];
+}));
+for (const r of rounds) for (const q of r.qs) {
+  if (!explain[q.id]) throw new Error('No explanation for ' + q.id);
+  q.explain = explain[q.id];
+}
+
+const data = { intro: marked.parse(preamble), learnIntro: marked.parse(expIntro), rounds };
 const json = JSON.stringify(data).replace(/</g, '\\u003c');
 mkdirSync(new URL('./simulator/', import.meta.url), { recursive: true });
 writeFileSync(new URL('./simulator/index.html', import.meta.url), template.replace('/*DATA*/null', json));

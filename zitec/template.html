@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Simulator interviu Zitec</title>
-<meta name="claude:search" content="Simulator de interviu tehnic pentru un rol de senior Java backend cu abilități de lead într-un proiect fintech. Alegi o rundă sau o simulare completă, răspunzi cu voce tare cu cronometrul pornit, apoi bifezi punctele cheie acoperite și citești răspunsul model și follow-up-urile. Arată ca un buletin financiar sobru, alb cu teal, cu scoruri pe runde. Mock interview, flashcards, banca de întrebări.">
+<meta name="claude:search" content="Simulator de interviu tehnic pentru un rol de senior Java backend cu abilități de lead într-un proiect fintech. Alegi o rundă sau o simulare completă, răspunzi cu voce tare cu cronometrul pornit, apoi bifezi punctele cheie acoperite și citești răspunsul model și follow-up-urile. Fiecare întrebare are și o explicație de la zero, pe înțeles, cu analogii și termenii explicați. Arată ca un buletin financiar sobru, alb cu teal, cu scoruri pe runde. Mock interview, flashcards, banca de întrebări.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Libre+Caslon+Text:wght@400;700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
@@ -79,7 +79,7 @@ details.trap summary{color:var(--warn)}
 .done h2{font-size:clamp(30px,4vw,44px);margin:0 0 6px}
 .big{font:700 clamp(54px,9vw,96px)/1 Inter,sans-serif;color:var(--teal);font-variant-numeric:tabular-nums}
 .rows{display:grid;gap:2px;margin:18px 0 26px}
-.row{display:grid;grid-template-columns:3.2em minmax(0,1fr) 5.5em;gap:12px;align-items:center;padding:10px 0;border-bottom:1px solid var(--rule)}
+.row{display:grid;grid-template-columns:3.2em minmax(0,1fr) auto;gap:12px;align-items:center;padding:10px 0;border-bottom:1px solid var(--rule)}
 .row .id{font-weight:700;color:var(--teal)}
 .row .t{font-size:15px}
 .row .t small{display:block;color:var(--mute)}
@@ -100,7 +100,16 @@ details.trap summary{color:var(--warn)}
 .stat span{color:var(--mute);font-size:15px}
 .confirm{display:inline-flex;flex-wrap:wrap;gap:10px;align-items:center;margin-left:10px}
 .empty{color:var(--mute)}
-@media(max-width:600px){table{font-size:13px}.row{grid-template-columns:2.6em minmax(0,1fr) 4.6em}}
+.learnbar{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-bottom:8px}
+.learnbar select{flex:1 1 280px;max-width:100%}
+.lintro{margin-bottom:18px}
+#learn h2.qt{margin:18px 0 8px}
+#learn h3{font-size:24px;margin:34px 0 10px;padding-top:18px;border-top:3px solid var(--teal)}
+#learn .pts li{padding:8px 0}
+.prose h3+p{margin-top:0}
+.explain p,.explain li,#learn p,#learn li{max-width:72ch}
+.rowbtns{display:flex;flex-wrap:wrap;gap:6px;justify-content:flex-end}
+@media(max-width:600px){table{font-size:13px}.row{grid-template-columns:2.6em minmax(0,1fr) auto}.row:has(.rowbtns){grid-template-columns:2.6em minmax(0,1fr)}.rowbtns{grid-column:2/-1;justify-content:flex-start}}
 @media(prefers-reduced-motion:no-preference){.bar>span,.row .b span{transition:width .3s}}
 </style>
 </head>
@@ -110,6 +119,7 @@ details.trap summary{color:var(--warn)}
     <h1>Simulator interviu Zitec</h1>
     <nav aria-label="Secțiuni">
       <a href="#simulare" data-v="simulare">Simulare</a>
+      <a href="#invata" data-v="invata">Învață</a>
       <a href="#intrebari" data-v="intrebari">Toate întrebările</a>
       <a href="#rol" data-v="rol">Rolul și tech stack-ul</a>
       <a href="#progres" data-v="progres">Progres</a>
@@ -127,6 +137,15 @@ details.trap summary{color:var(--warn)}
       <button id="restart">Începe din nou</button>
     </div>
     <div id="stage"></div>
+  </section>
+  <section class="view" id="v-invata" hidden>
+    <div class="learnbar">
+      <button id="lprev" aria-label="Întrebarea anterioară">Înapoi</button>
+      <select id="lq" aria-label="Alege întrebarea"></select>
+      <button id="lnext" class="pri">Următoarea</button>
+    </div>
+    <details class="lintro"><summary>Cum să folosești explicațiile</summary><div id="lintro" class="prose"></div></details>
+    <article id="learn" class="prose"></article>
   </section>
   <section class="view" id="v-intrebari" hidden>
     <div class="bank-tools">
@@ -242,6 +261,7 @@ function renderPanel() {
     ${q.aim ? `<div class="aim">${q.aim}</div>` : ''}
     <div class="score"><b id="pct">${pct()}%</b><span>din punctele cheie acoperite</span></div>
     <ul class="pts">${q.points.map((t, k) => `<li><label><input type="checkbox" data-k="${k}" ${res.checked.includes(k) ? 'checked' : ''}><span>${t}</span></label></li>`).join('')}</ul>
+    ${q.explain ? `<details class="explain"><summary>Explicat pe înțeles, de la zero</summary><div>${q.explain}</div></details>` : ''}
     ${q.model ? `<details><summary>Răspuns model</summary><div>${q.model}</div></details>` : ''}
     ${q.follow ? `<details open><summary>Intervievatorul continuă cu</summary><div class="follow">${q.follow}</div></details>` : ''}
     ${q.trap ? `<details class="trap"><summary>Capcană</summary><div>${q.trap}</div></details>` : ''}
@@ -287,9 +307,10 @@ function row(q, pct, sub, btn) {
   const has = pct !== null && pct !== undefined;
   return `<div class="row"><span class="id">${esc(q.id)}</span>
     <div class="t">${q.title}<small>${esc(sub)}</small>${has ? `<div class="b"><span class="${pct < 60 ? 'low' : ''}" style="width:${pct}%"></span></div>` : ''}</div>
-    ${btn ? `<button data-practice="${esc(q.id)}">${has ? pct + '% · ' : ''}Exersează</button>` : `<span class="p">${has ? pct + '%' : 'nou'}</span>`}</div>`;
+    ${btn ? `<div class="rowbtns"><button data-learn="${esc(q.id)}">Citește</button><button data-practice="${esc(q.id)}">${has ? pct + '% · ' : ''}Exersează</button></div>` : `<span class="p">${has ? pct + '%' : 'nou'}</span>`}</div>`;
 }
 function bindPractice(root) {
+  root.querySelectorAll('[data-learn]').forEach(b => b.onclick = () => openLearn(b.dataset.learn));
   root.querySelectorAll('[data-practice]').forEach(b => b.onclick = () => {
     build('custom', [b.dataset.practice]);
     location.hash = 'simulare';
@@ -333,8 +354,33 @@ function renderProg() {
   };
 }
 
+// ----- learn
+$('#lq').innerHTML = DATA.rounds.map(r => `<optgroup label="${esc(r.name)}">${r.qs.map(q => `<option value="${esc(q.id)}">${esc(q.id)}. ${esc(strip(q.title))}</option>`).join('')}</optgroup>`).join('');
+$('#lintro').innerHTML = DATA.learnIntro;
+function renderLearn() {
+  const id = byId[store.learn] ? store.learn : all[0].id;
+  const q = byId[id], k = all.indexOf(q);
+  $('#lq').value = id;
+  $('#lprev').disabled = k === 0;
+  $('#lnext').disabled = k === all.length - 1;
+  $('#learn').innerHTML = `
+    <div class="meta"><b>${esc(q.id)}</b><span>${esc(q.round)}</span><span>${k + 1} din ${all.length}</span><span>țintă ${q.time} min</span></div>
+    <h2 class="qt">${q.title}</h2>
+    <h3>Explicat pe înțeles</h3>${q.explain}
+    <h3>Răspunsul de interviu</h3>${q.model || ''}
+    <h3>Ce trebuie să atingi în răspuns</h3><ul class="pts">${q.points.map(t => `<li>${t}</li>`).join('')}</ul>
+    ${q.follow ? `<h3>Ce poate întreba mai departe</h3><div class="follow">${q.follow}</div>` : ''}
+    ${q.trap ? `<h3>Capcană</h3>${q.trap}` : ''}
+    <div class="btns"><button class="pri" data-practice="${esc(q.id)}">Exersează întrebarea asta, cu cronometru</button></div>`;
+  bindPractice($('#learn'));
+}
+function openLearn(id) { store.learn = id; save(); if (location.hash === '#invata') show('invata'); else location.hash = 'invata'; window.scrollTo({ top: 0 }); }
+$('#lq').addEventListener('change', e => openLearn(e.target.value));
+$('#lprev').addEventListener('click', () => { const k = all.findIndex(q => q.id === $('#lq').value); if (k > 0) openLearn(all[k - 1].id); });
+$('#lnext').addEventListener('click', () => { const k = all.findIndex(q => q.id === $('#lq').value); if (k < all.length - 1) openLearn(all[k + 1].id); });
+
 // ----- routing
-const views = ['simulare', 'intrebari', 'rol', 'progres'];
+const views = ['simulare', 'invata', 'intrebari', 'rol', 'progres'];
 function show(v) {
   if (!views.includes(v)) v = 'simulare';
   views.forEach(x => { $('#v-' + x).hidden = x !== v; });
@@ -343,6 +389,7 @@ function show(v) {
   });
   if (v === 'simulare') renderStage();
   if (v === 'intrebari') renderBank();
+  if (v === 'invata') renderLearn();
   if (v === 'progres') renderProg();
 }
 document.querySelectorAll('nav a').forEach(a => a.addEventListener('click', () => { if (location.hash === '#' + a.dataset.v) show(a.dataset.v); }));
