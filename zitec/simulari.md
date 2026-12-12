@@ -2,15 +2,15 @@
 
 Dec 12, 2026 · @Tudor
 
-## Ce înseamnă „senior cu abilități de lead”
+## Ce se așteaptă de la un senior Java developer cu responsabilități de lead
 
-Anunțul spune „Noi căutăm un senior cu abilități de lead pentru un proiect de fintech”. Tradus în ce vor verifica la interviu, sunt trei lucruri:
+Anunțul: „Noi căutăm un senior cu abilități de lead pentru un proiect de fintech”. Evaluarea se face pe trei axe.
 
-1. **Senior tehnic.** Știi Java, Spring și bazele de date în profunzime, nu doar „le-am folosit”. Explici *de ce* funcționează ceva și ce se strică sub încărcare sau la o cădere.
-2. **Lead (de obicei „tech lead”, nu „people manager”).** Ești omul care ia deciziile tehnice în echipă și răspunde de ele: împarte munca în task-uri, estimează, face code review, ridică nivelul colegilor mai juniori, discută cu Product Owner-ul sau cu clientul, conduce echipa la un incident în producție și spune „nu” sau „da, dar” când e nevoie. Nu se așteaptă să faci evaluări de performanță sau salarii, dar se așteaptă să *influențezi* oamenii.
-3. **Fintech.** Bani reali: corectitudinea vine înaintea vitezei. Cuvintele care contează: `BigDecimal`, idempotency, ledger cu dublă înregistrare, reconciliere, audit, stări de plată, PSD2/SCA, PCI-DSS, GDPR, AML/KYC.
+1. **Profunzime tehnică.** Java, Spring și bazele de date la nivel de mecanism: de ce funcționează o soluție, ce compromis face și cum se comportă sub încărcare, la concurență și la defectarea unei dependențe. Un senior pornește de la cerințe și constrângeri, nu de la tehnologie, și se gândește la operare: observabilitate, securitate, deploy, recuperare.
+2. **Leadership tehnic.** De obicei tech lead, nu people manager: răspunzi de deciziile tehnice ale echipei și de calitatea livrării. Concret: descompui munca și estimezi, documentezi deciziile de arhitectură, stabilești standardele de code review și Definition of Done, dezvolți colegii mai puțin experimentați, negociezi scope-ul cu product owner-ul sau cu clientul, conduci echipa în incidente. Nu se așteaptă evaluări de performanță sau decizii salariale, dar se așteaptă influență reală asupra echipei.
+3. **Domeniul financiar.** Corectitudinea vine înaintea vitezei. Vocabularul așteptat: `BigDecimal` și unități minore, idempotency, ledger cu dublă înregistrare, mașini de stări pentru plăți, reconciliere, audit, PSD2 și SCA, PCI-DSS, GDPR, AML și KYC, DORA.
 
-**Contextul Zitec.** Zitec e o firmă de software din București care lucrează ca partener de nearshoring pentru companii europene, inclusiv din fintech și plăți. Asta înseamnă, foarte probabil, că proiectul e *al unui client*, iar tu vei fi fața tehnică a echipei Zitec în fața clientului. Pregătește-te pentru întrebări despre comunicarea cu clientul, estimări, schimbări de scope și lucrul cu echipe distribuite. Interviul tehnic poate fi în română sau în engleză, iar uneori există o rundă finală cu clientul, în engleză. Exersează răspunsurile cheie în ambele limbi.
+**Contextul Zitec.** Zitec e o firmă de software din București care lucrează ca partener de nearshoring pentru companii europene, inclusiv din fintech și plăți. Proiectul e, foarte probabil, al unui client, iar tech lead-ul este interlocutorul tehnic al echipei Zitec în relația cu clientul. Așteaptă-te la întrebări despre comunicarea cu clientul, estimări, schimbări de scope și echipe distribuite. Interviul poate fi în română sau în engleză, iar uneori există o rundă finală cu clientul, în engleză; exersează răspunsurile cheie în ambele limbi.
 
 ## Ce am găsit despre Zitec și fintech (cercetare din 12 decembrie 2026)
 
@@ -38,6 +38,7 @@ Nu există anunțuri Java publice, nici arhivate. Pe job board-ul lor (careers.m
 - Alege o rundă sau „Simulare completă”. Citește întrebarea, pornește cronometrul și **răspunde cu voce tare**, ca la interviu. Nu citi răspunsul înainte.
 - Apoi deschide punctele cheie și bifează ce ai spus *efectiv*. Scorul e procentul de puncte acoperite.
 - Citește răspunsul model și follow-up-urile. Follow-up-urile sunt ce ar întreba un intervievator bun după răspunsul tău.
+- Secțiunea **Studiu** are pentru fiecare întrebare ghidul la nivel senior: ce se așteaptă, fundamentele, semnalele care diferențiază un senior, greșelile frecvente, diagrame și resurse (prezentări video și documentație). **Recapitulare** adună toate diagramele, pe runde.
 - Repetă întrebările cu scor sub 60% a doua zi.
 
 **Regulile care fac diferența (din simularea anterioară):**

@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Simulator interviu Zitec</title>
-<meta name="claude:search" content="Simulator de interviu tehnic pentru un rol de senior Java backend cu abilități de lead într-un proiect fintech. Alegi o rundă sau o simulare completă, răspunzi cu voce tare cu cronometrul pornit, apoi bifezi punctele cheie acoperite și citești răspunsul model și follow-up-urile. Fiecare întrebare are și o explicație de la zero, pe înțeles, cu analogii și termenii explicați. Arată ca un buletin financiar sobru, alb cu teal, cu scoruri pe runde. Mock interview, flashcards, banca de întrebări.">
+<meta name="claude:search" content="Simulator de interviu tehnic pentru un rol de senior Java backend cu responsabilități de lead într-un proiect fintech. Simulare completă cu cronometru, autoevaluare pe puncte cheie, răspunsuri model și follow-up-uri. Ghid de studiu la nivel senior pentru fiecare întrebare: ce se așteaptă, fundamente, semnale de senior, greșeli frecvente, resurse video și documentație. Recapitulare cu 36 de diagrame: HashMap, memoria JVM, virtual threads, izolare și lost update, N+1, expand and contract, idempotency, ledger cu dublă înregistrare, stări de plată, ciclul plății cu cardul, wallet, PSP, reconciliere, saga BNPL, Kubernetes, deadlock, token bucket, incident, tech lead. Buletin financiar sobru, alb cu teal.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Libre+Caslon+Text:wght@400;700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
@@ -108,6 +108,16 @@ details.trap summary{color:var(--warn)}
 #learn .pts li{padding:8px 0}
 .prose h3+p{margin-top:0}
 .explain p,.explain li,#learn p,#learn li{max-width:72ch}
+figure.fig{margin:22px 0 28px;padding:16px 16px 12px;border:1px solid var(--rule);border-radius:8px;background:var(--bg)}
+figure.fig .svgwrap{overflow-x:auto}
+figure.fig svg{display:block;width:100%;height:auto;color:var(--ink);min-width:600px}
+figure.fig figcaption{margin-top:10px;color:var(--mute);font-size:15px;max-width:80ch}
+figure.fig figcaption b{color:var(--ink);font-weight:600;display:block;margin-bottom:2px}
+.guide h3{font-size:24px;margin:34px 0 10px;padding-top:18px;border-top:3px solid var(--teal)}
+.guide .lead{font-size:18px;max-width:72ch}
+.res ul{list-style:none;padding:0}.res li{padding:6px 0;border-bottom:1px solid var(--rule)}
+#recap h2.rnd{margin-top:34px}
+.recaphead p{margin-top:0}.mobonly{display:none}@media(max-width:600px){.mobonly{display:inline}}
 .rowbtns{display:flex;flex-wrap:wrap;gap:6px;justify-content:flex-end}
 @media(max-width:600px){table{font-size:13px}.row{grid-template-columns:2.6em minmax(0,1fr) auto}.row:has(.rowbtns){grid-template-columns:2.6em minmax(0,1fr)}.rowbtns{grid-column:2/-1;justify-content:flex-start}}
 @media(prefers-reduced-motion:no-preference){.bar>span,.row .b span{transition:width .3s}}
@@ -119,7 +129,8 @@ details.trap summary{color:var(--warn)}
     <h1>Simulator interviu Zitec</h1>
     <nav aria-label="Secțiuni">
       <a href="#simulare" data-v="simulare">Simulare</a>
-      <a href="#invata" data-v="invata">Învață</a>
+      <a href="#studiu" data-v="studiu">Studiu</a>
+      <a href="#recap" data-v="recap">Recapitulare</a>
       <a href="#intrebari" data-v="intrebari">Toate întrebările</a>
       <a href="#rol" data-v="rol">Rolul și tech stack-ul</a>
       <a href="#progres" data-v="progres">Progres</a>
@@ -138,14 +149,19 @@ details.trap summary{color:var(--warn)}
     </div>
     <div id="stage"></div>
   </section>
-  <section class="view" id="v-invata" hidden>
+  <section class="view" id="v-studiu" hidden>
     <div class="learnbar">
       <button id="lprev" aria-label="Întrebarea anterioară">Înapoi</button>
       <select id="lq" aria-label="Alege întrebarea"></select>
       <button id="lnext" class="pri">Următoarea</button>
     </div>
-    <details class="lintro"><summary>Cum să folosești explicațiile</summary><div id="lintro" class="prose"></div></details>
+    <details class="lintro"><summary>Despre ghidul de studiu</summary><div id="lintro" class="prose"></div></details>
     <article id="learn" class="prose"></article>
+  </section>
+  <section class="view" id="v-recap" hidden>
+    <div class="recaphead prose"><p>Diagramele de recapitulare, pe runde. Fiecare trimite la tema completă din Studiu.<span class="mobonly"> Pe telefon, diagramele mari se derulează lateral.</span></p></div>
+    <div class="bank-tools"><label for="rsel" class="hint">Runda</label> <select id="rsel"></select></div>
+    <div id="recap"></div>
   </section>
   <section class="view" id="v-intrebari" hidden>
     <div class="bank-tools">
@@ -261,7 +277,7 @@ function renderPanel() {
     ${q.aim ? `<div class="aim">${q.aim}</div>` : ''}
     <div class="score"><b id="pct">${pct()}%</b><span>din punctele cheie acoperite</span></div>
     <ul class="pts">${q.points.map((t, k) => `<li><label><input type="checkbox" data-k="${k}" ${res.checked.includes(k) ? 'checked' : ''}><span>${t}</span></label></li>`).join('')}</ul>
-    ${q.explain ? `<details class="explain"><summary>Explicat pe înțeles, de la zero</summary><div>${q.explain}</div></details>` : ''}
+    ${q.guide ? `<details class="explain"><summary>Ghid: ce se așteaptă de la un senior</summary><div>${q.guide.expect}${figs(q)}<h4>Semnale de senior</h4>${q.guide.signals}<h4>Greșeli frecvente</h4>${q.guide.mistakes}</div></details>` : ''}
     ${q.model ? `<details><summary>Răspuns model</summary><div>${q.model}</div></details>` : ''}
     ${q.follow ? `<details open><summary>Intervievatorul continuă cu</summary><div class="follow">${q.follow}</div></details>` : ''}
     ${q.trap ? `<details class="trap"><summary>Capcană</summary><div>${q.trap}</div></details>` : ''}
@@ -363,25 +379,51 @@ function renderLearn() {
   $('#lq').value = id;
   $('#lprev').disabled = k === 0;
   $('#lnext').disabled = k === all.length - 1;
+  const g = q.guide;
   $('#learn').innerHTML = `
     <div class="meta"><b>${esc(q.id)}</b><span>${esc(q.round)}</span><span>${k + 1} din ${all.length}</span><span>țintă ${q.time} min</span></div>
     <h2 class="qt">${q.title}</h2>
-    <h3>Explicat pe înțeles</h3>${q.explain}
+    <div class="guide">
+    <h3>Ce se așteaptă de la un senior</h3><div class="lead">${g.expect}</div>
+    ${figs(q)}
+    <h3>Fundamente</h3>${g.core}
+    <h3>Semnale de senior</h3>${g.signals}
+    <h3>Greșeli frecvente</h3>${g.mistakes}
     <h3>Răspunsul de interviu</h3>${q.model || ''}
-    <h3>Ce trebuie să atingi în răspuns</h3><ul class="pts">${q.points.map(t => `<li>${t}</li>`).join('')}</ul>
-    ${q.follow ? `<h3>Ce poate întreba mai departe</h3><div class="follow">${q.follow}</div>` : ''}
+    <h3>Puncte cheie evaluate</h3><ul class="pts">${q.points.map(t => `<li>${t}</li>`).join('')}</ul>
+    ${q.follow ? `<h3>Întrebări de continuare</h3><div class="follow">${q.follow}</div>` : ''}
     ${q.trap ? `<h3>Capcană</h3>${q.trap}` : ''}
-    <div class="btns"><button class="pri" data-practice="${esc(q.id)}">Exersează întrebarea asta, cu cronometru</button></div>`;
+    ${g.res ? `<h3>Resurse</h3><div class="res">${g.res}</div>` : ''}
+    </div>
+    <div class="btns"><button class="pri" data-practice="${esc(q.id)}">Exersează întrebarea, cu cronometru</button></div>`;
   bindPractice($('#learn'));
 }
-function openLearn(id) { store.learn = id; save(); if (location.hash === '#invata') show('invata'); else location.hash = 'invata'; window.scrollTo({ top: 0 }); }
+function openLearn(id) { store.learn = id; save(); if (location.hash === '#studiu') show('studiu'); else location.hash = 'studiu'; window.scrollTo({ top: 0 }); }
+let figN = 0;
+function fig(d) { const u = `${d.id}-${++figN}`; const svg = d.svg.split(`"${d.id}-m`).join(`"${u}-m`).split(`#${d.id}-m`).join(`#${u}-m`); return `<figure class="fig"><div class="svgwrap">${svg}</div><figcaption><b>${esc(d.title)}</b>${esc(d.caption)}</figcaption></figure>`; }
+function figs(q) { return (q.figs || []).map(i => fig(DATA.diagrams[i])).join(''); }
+
+// ----- recap
+$('#rsel').innerHTML = '<option value="">Toate rundele</option>' + DATA.rounds.map((r, i) => `<option value="${i}">${esc(r.name)}</option>`).join('');
+function renderRecap() {
+  const sel = $('#rsel').value;
+  $('#recap').innerHTML = DATA.rounds.map((r, i) => {
+    if (sel !== '' && +sel !== i) return '';
+    const items = r.qs.flatMap(q => (q.figs || []).map(k => [q, DATA.diagrams[k]]));
+    if (!items.length) return '';
+    return `<h2 class="rnd">${esc(r.name)}</h2>` + items.map(([q, d]) => fig(d).replace('</figcaption>', `</figcaption><div class="btns"><button data-learn="${esc(q.id)}">${esc(q.id)} · deschide tema</button><button data-practice="${esc(q.id)}">Exersează</button></div>`)).join('');
+  }).join('');
+  bindPractice($('#recap'));
+}
+$('#rsel').addEventListener('change', renderRecap);
 $('#lq').addEventListener('change', e => openLearn(e.target.value));
 $('#lprev').addEventListener('click', () => { const k = all.findIndex(q => q.id === $('#lq').value); if (k > 0) openLearn(all[k - 1].id); });
 $('#lnext').addEventListener('click', () => { const k = all.findIndex(q => q.id === $('#lq').value); if (k < all.length - 1) openLearn(all[k + 1].id); });
 
 // ----- routing
-const views = ['simulare', 'invata', 'intrebari', 'rol', 'progres'];
+const views = ['simulare', 'studiu', 'recap', 'intrebari', 'rol', 'progres'];
 function show(v) {
+  if (v === 'invata') v = 'studiu';
   if (!views.includes(v)) v = 'simulare';
   views.forEach(x => { $('#v-' + x).hidden = x !== v; });
   document.querySelectorAll('nav a').forEach(a => {
@@ -389,7 +431,8 @@ function show(v) {
   });
   if (v === 'simulare') renderStage();
   if (v === 'intrebari') renderBank();
-  if (v === 'invata') renderLearn();
+  if (v === 'studiu') renderLearn();
+  if (v === 'recap') renderRecap();
   if (v === 'progres') renderProg();
 }
 document.querySelectorAll('nav a').forEach(a => a.addEventListener('click', () => { if (location.hash === '#' + a.dataset.v) show(a.dataset.v); }));
