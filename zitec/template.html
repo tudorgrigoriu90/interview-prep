@@ -1,0 +1,360 @@
+<!DOCTYPE html>
+<html lang="ro">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Simulator interviu Zitec</title>
+<meta name="claude:search" content="Simulator de interviu tehnic pentru un rol de senior Java backend cu abilități de lead într-un proiect fintech. Alegi o rundă sau o simulare completă, răspunzi cu voce tare cu cronometrul pornit, apoi bifezi punctele cheie acoperite și citești răspunsul model și follow-up-urile. Arată ca un buletin financiar sobru, alb cu teal, cu scoruri pe runde. Mock interview, flashcards, banca de întrebări.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Libre+Caslon+Text:wght@400;700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;
+--bg:light-dark(#ffffff,#0d1416);--ink:light-dark(#14161a,#e4eaea);--mute:light-dark(#5a6168,#9aa6a8);
+--teal:light-dark(#0b5d63,#62b9be);--tealbg:light-dark(#0b5d63,#0f3a3d);--onteal:#ffffff;
+--soft:light-dark(#f1f5f5,#132022);--rule:light-dark(#d8dcdf,#26393b);--warn:light-dark(#b8401a,#ff8a5c);--warnbg:light-dark(#fff1eb,#2a1810)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:72px}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3,.qt{font-family:"Libre Caslon Text",Georgia,serif;font-weight:400;line-height:1.1}
+a{color:var(--teal)}
+pre,.scroll{overflow-x:auto}code{overflow-wrap:anywhere;font:14px/1.5 ui-monospace,SFMono-Regular,Menlo,monospace}
+pre{background:var(--soft);border:1px solid var(--rule);border-radius:6px;padding:14px;font-size:14px}
+pre code{overflow-wrap:normal}
+:not(pre)>code{background:var(--soft);padding:1px 5px;border-radius:4px}
+table{border-collapse:collapse;width:100%;font-size:15px}th,td{border-bottom:1px solid var(--rule);padding:8px 10px;text-align:left;vertical-align:top}th{font-weight:600}
+button,select,input,textarea{font:inherit;color:inherit}
+button{min-height:44px;padding:0 18px;border-radius:6px;border:1px solid var(--rule);background:var(--bg);cursor:pointer;font-weight:500}
+button:hover{border-color:var(--teal)}
+button.pri{background:var(--teal);border-color:var(--teal);color:var(--bg);font-weight:600}
+button:focus-visible,select:focus-visible,input:focus-visible,textarea:focus-visible,summary:focus-visible{outline:3px solid var(--teal);outline-offset:2px}
+select,input[type=search]{min-height:44px;font-size:16px;padding:0 12px;border-radius:6px;border:1px solid var(--rule);background:var(--bg)}
+textarea{width:100%;min-height:90px;font-size:16px;padding:10px 12px;border-radius:6px;border:1px solid var(--rule);background:var(--bg);resize:vertical}
+header{background:var(--tealbg);color:var(--onteal)}
+.wrap{max-width:1240px;margin:0 auto;padding-inline:max(16px,4vw)}
+.top{display:flex;flex-wrap:wrap;align-items:center;gap:8px 24px;padding-block:14px}
+.top h1{font-size:24px;margin:0;flex:1 1 260px}
+nav{display:flex;flex-wrap:wrap;gap:4px}
+nav a{color:var(--onteal);text-decoration:none;padding:10px 14px;border-radius:6px;min-height:44px;display:inline-flex;align-items:center;opacity:.85}
+nav a[aria-current=page]{background:rgba(255,255,255,.16);opacity:1;font-weight:600}
+main{padding-block:28px 64px}
+.view[hidden]{display:none}
+.setup{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-bottom:22px}
+.setup label{color:var(--mute);font-size:15px}
+.sim{display:grid;grid-template-columns:minmax(0,1.05fr) minmax(0,1fr);gap:clamp(20px,3vw,44px);align-items:start}
+@media(max-width:900px){.sim{grid-template-columns:minmax(0,1fr)}}
+.meta{display:flex;flex-wrap:wrap;gap:6px 16px;color:var(--mute);font-size:15px;margin-bottom:10px}
+.meta b{color:var(--teal);font-weight:600}
+.steps{display:flex;gap:4px;margin-bottom:22px}
+.steps i{flex:1;height:6px;border-radius:3px;background:var(--rule)}
+.steps i.done{background:var(--teal)}.steps i.cur{background:var(--ink)}
+.qt{font-size:clamp(28px,3.6vw,42px);margin:0 0 26px}
+.clock{border-top:1px solid var(--rule);border-bottom:1px solid var(--rule);padding-block:18px;margin-bottom:20px}
+.clockrow{display:flex;flex-wrap:wrap;align-items:baseline;gap:8px 18px;margin-bottom:12px}
+.time{font:600 clamp(40px,6vw,60px)/1 Inter,sans-serif;font-variant-numeric:tabular-nums;letter-spacing:-.02em}
+.time.over{color:var(--warn)}
+.target{color:var(--mute)}
+.bar{height:10px;border-radius:5px;background:var(--soft);overflow:hidden;border:1px solid var(--rule)}
+.bar>span{display:block;height:100%;background:var(--teal);width:0}
+.bar.over>span{background:var(--warn)}
+.btns{display:flex;flex-wrap:wrap;gap:10px;margin-top:16px}
+.hint{color:var(--mute);font-size:15px;margin:10px 0 0}
+.panel{background:var(--soft);border:1px solid var(--rule);border-radius:10px;padding:clamp(16px,2.4vw,28px)}
+.panel h2{font-size:26px;margin:0 0 6px}
+.lock{color:var(--mute)}
+.lock p{margin:0 0 12px}
+.score{display:flex;align-items:baseline;gap:12px;margin:6px 0 14px}
+.score b{font:700 44px/1 Inter,sans-serif;color:var(--teal);font-variant-numeric:tabular-nums}
+.pts{list-style:none;padding:0;margin:0 0 18px}
+.pts li{border-top:1px solid var(--rule)}
+.pts label{display:flex;gap:12px;align-items:flex-start;padding:10px 2px;cursor:pointer;min-height:44px}
+.pts input{width:22px;height:22px;margin-top:2px;accent-color:var(--teal);flex:none}
+details{border-top:1px solid var(--rule);padding-block:4px}
+summary{cursor:pointer;font-weight:600;min-height:44px;display:flex;align-items:center}
+details>div{padding-bottom:10px}
+details.trap summary{color:var(--warn)}
+.aim{margin:0 0 12px}
+.follow{background:var(--bg);border-left:3px solid var(--teal);padding:4px 14px;margin:8px 0}
+.done h2{font-size:clamp(30px,4vw,44px);margin:0 0 6px}
+.big{font:700 clamp(54px,9vw,96px)/1 Inter,sans-serif;color:var(--teal);font-variant-numeric:tabular-nums}
+.rows{display:grid;gap:2px;margin:18px 0 26px}
+.row{display:grid;grid-template-columns:3.2em minmax(0,1fr) 5.5em;gap:12px;align-items:center;padding:10px 0;border-bottom:1px solid var(--rule)}
+.row .id{font-weight:700;color:var(--teal)}
+.row .t{font-size:15px}
+.row .t small{display:block;color:var(--mute)}
+.row .b{height:8px;border-radius:4px;background:var(--soft);margin-top:6px;overflow:hidden}
+.row .b span{display:block;height:100%;background:var(--teal)}
+.row .b span.low{background:var(--warn)}
+.row .p{text-align:right;font-variant-numeric:tabular-nums;font-weight:600}
+.row button{min-height:40px;padding:0 12px;font-size:15px}
+.bank-tools{display:flex;flex-wrap:wrap;gap:10px;margin-bottom:10px}
+.bank-tools input{flex:1 1 260px}
+.rnd{font-size:28px;margin:34px 0 4px}
+.prose{max-width:820px}
+.prose h2{font-size:clamp(26px,3vw,34px);margin:36px 0 10px}
+.prose .scroll{margin-block:14px}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:16px;margin:10px 0 26px}
+.stat{border-top:3px solid var(--teal);padding-top:10px}
+.stat b{display:block;font:700 40px/1.1 Inter,sans-serif;font-variant-numeric:tabular-nums}
+.stat span{color:var(--mute);font-size:15px}
+.confirm{display:inline-flex;flex-wrap:wrap;gap:10px;align-items:center;margin-left:10px}
+.empty{color:var(--mute)}
+@media(max-width:600px){table{font-size:13px}.row{grid-template-columns:2.6em minmax(0,1fr) 4.6em}}
+@media(prefers-reduced-motion:no-preference){.bar>span,.row .b span{transition:width .3s}}
+</style>
+</head>
+<body>
+<header>
+  <div class="wrap top">
+    <h1>Simulator interviu Zitec</h1>
+    <nav aria-label="Secțiuni">
+      <a href="#simulare" data-v="simulare">Simulare</a>
+      <a href="#intrebari" data-v="intrebari">Toate întrebările</a>
+      <a href="#rol" data-v="rol">Rolul și tech stack-ul</a>
+      <a href="#progres" data-v="progres">Progres</a>
+    </nav>
+  </div>
+</header>
+<main class="wrap">
+  <section class="view" id="v-simulare">
+    <div class="setup">
+      <label for="mode">Mod</label>
+      <select id="mode">
+        <option value="full">Simulare completă (aprox. 60 min)</option>
+        <option value="weak">Puncte slabe (sub 60% sau neexersate)</option>
+      </select>
+      <button id="restart">Începe din nou</button>
+    </div>
+    <div id="stage"></div>
+  </section>
+  <section class="view" id="v-intrebari" hidden>
+    <div class="bank-tools">
+      <input type="search" id="q" placeholder="Caută în întrebări, de ex. idempotency" aria-label="Caută în întrebări">
+    </div>
+    <div id="bank"></div>
+  </section>
+  <section class="view prose" id="v-rol" hidden></section>
+  <section class="view" id="v-progres" hidden>
+    <div id="prog"></div>
+  </section>
+</main>
+<script>
+{
+const DATA = /*DATA*/null;
+const KEY = 'zitec-sim-v1';
+const all = DATA.rounds.flatMap(r => r.qs.map(q => ({...q, round: r.name})));
+const byId = Object.fromEntries(all.map(q => [q.id, q]));
+
+let store = { scores: {}, sessions: [], session: null };
+try { store = Object.assign(store, JSON.parse(localStorage.getItem(KEY) || '{}')); } catch (e) {}
+const save = () => { try { localStorage.setItem(KEY, JSON.stringify(store)); } catch (e) {} };
+
+const $ = s => document.querySelector(s);
+const esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const strip = h => { const d = document.createElement('div'); d.innerHTML = h; return d.textContent; };
+const shuffle = a => { const b = [...a]; for (let i = b.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [b[i], b[j]] = [b[j], b[i]]; } return b; };
+const fmt = s => `${Math.floor(s / 60)}:${String(Math.floor(s % 60)).padStart(2, '0')}`;
+const last = id => { const h = store.scores[id]; return h && h.length ? h[h.length - 1].pct : null; };
+const today = () => { const d = new Date(); return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`; };
+
+// ----- session building
+const pick = (prefix, n, filter = () => true) => shuffle(all.filter(q => q.id.startsWith(prefix) && filter(q))).slice(0, n);
+function build(mode, ids) {
+  let qs;
+  if (ids) qs = ids.map(id => byId[id]);
+  else if (mode === 'weak') {
+    qs = all.filter(q => last(q.id) === null || last(q.id) < 60).slice(0, 8);
+    if (!qs.length) qs = shuffle(all).slice(0, 6);
+  } else {
+    qs = [byId.R1, ...pick('J', 2), ...pick('S', 1), ...pick('F', 2), ...pick('D', 1), ...pick('C', 1), ...pick('L', 2), byId.Q1];
+  }
+  store.session = { mode, ids: qs.map(q => q.id), i: 0, results: {}, started: Date.now() };
+  resetClock();
+  save();
+}
+
+// ----- clock
+let clock = { secs: 0, running: false, revealed: false, timer: null };
+function resetClock() { clearInterval(clock.timer); clock = { secs: 0, running: false, revealed: false, timer: null }; }
+function toggleClock() {
+  if (clock.running) { clearInterval(clock.timer); clock.running = false; }
+  else { clock.running = true; clock.timer = setInterval(() => { clock.secs++; paintClock(); }, 1000); }
+  paintClock();
+}
+function paintClock() {
+  const q = current(); if (!q) return;
+  const target = q.time * 60, over = clock.secs > target;
+  const t = $('#time'), bar = $('#bar'), btn = $('#tbtn');
+  if (!t) return;
+  t.textContent = fmt(clock.secs);
+  t.classList.toggle('over', over);
+  bar.classList.toggle('over', over);
+  bar.firstElementChild.style.width = Math.min(100, clock.secs / target * 100) + '%';
+  btn.textContent = clock.running ? 'Pauză' : (clock.secs ? 'Continuă' : 'Pornește cronometrul');
+}
+const current = () => store.session && byId[store.session.ids[store.session.i]];
+
+// ----- simulation view
+function renderStage() {
+  const s = store.session;
+  if (!s) build('full');
+  if (store.session.i >= store.session.ids.length) return renderDone();
+  const q = current(), ss = store.session;
+  const res = ss.results[q.id] || { checked: [] };
+  $('#stage').innerHTML = `
+  <div class="sim">
+    <div>
+      <div class="steps" aria-hidden="true">${ss.ids.map((id, k) => `<i class="${k < ss.i ? 'done' : k === ss.i ? 'cur' : ''}"></i>`).join('')}</div>
+      <div class="meta"><b>${esc(q.id)}</b><span>${esc(q.round)}</span><span>Întrebarea ${ss.i + 1} din ${ss.ids.length}</span></div>
+      <h2 class="qt">${q.title}</h2>
+      <div class="clock">
+        <div class="clockrow"><span class="time" id="time" role="timer">0:00</span><span class="target">țintă ${q.time} min</span></div>
+        <div class="bar" id="bar"><span></span></div>
+        <div class="btns"><button class="pri" id="tbtn">Pornește cronometrul</button><button id="reveal">Am terminat, arată evaluarea</button></div>
+        <p class="hint">Răspunde cu voce tare, ca la interviu. Notițele de mai jos sunt opționale.</p>
+      </div>
+      <label for="notes" class="hint" style="display:block;margin-bottom:6px">Notițe (structura răspunsului tău)</label>
+      <textarea id="notes" placeholder="Situație, ce am făcut, compromisul, rezultatul">${esc(res.notes || '')}</textarea>
+    </div>
+    <div class="panel" id="panel"></div>
+  </div>`;
+  $('#tbtn').onclick = toggleClock;
+  $('#reveal').onclick = () => { clock.revealed = true; if (clock.running) toggleClock(); renderPanel(); };
+  $('#notes').oninput = e => { (ss.results[q.id] ||= { checked: [] }).notes = e.target.value; save(); };
+  paintClock();
+  renderPanel();
+}
+
+function renderPanel() {
+  const q = current(), ss = store.session, p = $('#panel');
+  const res = ss.results[q.id] ||= { checked: [] };
+  if (!clock.revealed && !res.revealed) {
+    p.innerHTML = `<div class="lock"><h2>Evaluarea</h2>
+      <p>Ascunsă până răspunzi. Așa exersezi ca la interviu, fără să citești răspunsul înainte.</p>
+      <p>După ce răspunzi, bifezi punctele cheie pe care le-ai spus efectiv (${q.points.length} puncte) și primești un scor.</p></div>`;
+    return;
+  }
+  res.revealed = true;
+  const pct = () => Math.round(res.checked.length / q.points.length * 100);
+  p.innerHTML = `
+    <h2>Evaluarea</h2>
+    ${q.aim ? `<div class="aim">${q.aim}</div>` : ''}
+    <div class="score"><b id="pct">${pct()}%</b><span>din punctele cheie acoperite</span></div>
+    <ul class="pts">${q.points.map((t, k) => `<li><label><input type="checkbox" data-k="${k}" ${res.checked.includes(k) ? 'checked' : ''}><span>${t}</span></label></li>`).join('')}</ul>
+    ${q.model ? `<details><summary>Răspuns model</summary><div>${q.model}</div></details>` : ''}
+    ${q.follow ? `<details open><summary>Intervievatorul continuă cu</summary><div class="follow">${q.follow}</div></details>` : ''}
+    ${q.trap ? `<details class="trap"><summary>Capcană</summary><div>${q.trap}</div></details>` : ''}
+    <div class="btns"><button class="pri" id="next">${ss.i + 1 < ss.ids.length ? 'Salvează și treci la următoarea' : 'Salvează și vezi rezultatul'}</button></div>`;
+  p.querySelectorAll('.pts input').forEach(cb => cb.onchange = () => {
+    const k = +cb.dataset.k;
+    res.checked = cb.checked ? [...new Set([...res.checked, k])] : res.checked.filter(x => x !== k);
+    $('#pct').textContent = pct() + '%';
+    save();
+  });
+  $('#next').onclick = () => {
+    res.pct = pct(); res.secs = clock.secs;
+    (store.scores[q.id] ||= []).push({ date: today(), pct: res.pct, secs: res.secs });
+    ss.i++;
+    resetClock();
+    save();
+    renderStage();
+    window.scrollTo({ top: 0 });
+  };
+}
+
+function renderDone() {
+  const ss = store.session;
+  const items = ss.ids.map(id => ({ q: byId[id], r: ss.results[id] || { pct: 0, secs: 0 } }));
+  const avg = Math.round(items.reduce((a, x) => a + (x.r.pct || 0), 0) / items.length);
+  const mins = Math.round(items.reduce((a, x) => a + (x.r.secs || 0), 0) / 60);
+  if (!ss.logged) { store.sessions.push({ date: today(), mode: ss.mode, n: items.length, avg }); ss.logged = true; save(); }
+  const weak = items.filter(x => (x.r.pct || 0) < 60);
+  $('#stage').innerHTML = `<div class="done">
+    <h2>${avg >= 75 ? 'Pregătit pentru interviu pe aceste subiecte' : avg >= 60 ? 'Aproape: mai repetă întrebările marcate' : 'Mai e de lucru: repetă întrebările marcate mâine'}</h2>
+    <div class="stats"><div class="stat"><b class="big">${avg}%</b><span>scor mediu</span></div>
+    <div class="stat"><b>${items.length}</b><span>întrebări</span></div><div class="stat"><b>${mins} min</b><span>timp de răspuns</span></div>
+    <div class="stat"><b>${weak.length}</b><span>sub 60%, de repetat</span></div></div>
+    <div class="rows">${items.map(x => row(x.q, x.r.pct || 0, `${fmt(x.r.secs || 0)} din ${x.q.time} min țintă`)).join('')}</div>
+    <div class="btns">${weak.length ? `<button class="pri" id="again">Repetă cele ${weak.length} sub 60%</button>` : ''}<button id="newfull">Simulare completă nouă</button></div>
+  </div>`;
+  if (weak.length) $('#again').onclick = () => { build('custom', weak.map(x => x.q.id)); renderStage(); };
+  $('#newfull').onclick = () => { build('full'); renderStage(); };
+  bindPractice($('#stage'));
+}
+
+function row(q, pct, sub, btn) {
+  const has = pct !== null && pct !== undefined;
+  return `<div class="row"><span class="id">${esc(q.id)}</span>
+    <div class="t">${q.title}<small>${esc(sub)}</small>${has ? `<div class="b"><span class="${pct < 60 ? 'low' : ''}" style="width:${pct}%"></span></div>` : ''}</div>
+    ${btn ? `<button data-practice="${esc(q.id)}">${has ? pct + '% · ' : ''}Exersează</button>` : `<span class="p">${has ? pct + '%' : 'nou'}</span>`}</div>`;
+}
+function bindPractice(root) {
+  root.querySelectorAll('[data-practice]').forEach(b => b.onclick = () => {
+    build('custom', [b.dataset.practice]);
+    location.hash = 'simulare';
+    show('simulare');
+  });
+}
+
+// ----- bank
+function renderBank() {
+  const term = $('#q').value.trim().toLowerCase();
+  const html = DATA.rounds.map(r => {
+    const qs = r.qs.filter(q => !term || [q.title, q.aim, q.model, ...(q.points || [])].join(' ').toLowerCase().includes(term) || strip(q.title + (q.model || '')).toLowerCase().includes(term));
+    if (!qs.length) return '';
+    return `<h2 class="rnd">${esc(r.name)}</h2><div class="rows">${qs.map(q => row(q, last(q.id), `${q.time} min · ${q.points.length} puncte cheie${store.scores[q.id] ? ' · exersată de ' + store.scores[q.id].length + ' ori' : ''}`, true)).join('')}</div>`;
+  }).join('');
+  $('#bank').innerHTML = html || '<p class="empty">Nicio întrebare nu conține textul căutat.</p>';
+  bindPractice($('#bank'));
+}
+
+// ----- progress
+function renderProg() {
+  const done = all.filter(q => last(q.id) !== null);
+  const avg = done.length ? Math.round(done.reduce((a, q) => a + last(q.id), 0) / done.length) : 0;
+  const rounds = DATA.rounds.map(r => {
+    const d = r.qs.filter(q => last(q.id) !== null);
+    return { name: r.name, n: r.qs.length, d: d.length, avg: d.length ? Math.round(d.reduce((a, q) => a + last(q.id), 0) / d.length) : null };
+  });
+  $('#prog').innerHTML = `
+    <div class="stats"><div class="stat"><b>${done.length} / ${all.length}</b><span>întrebări exersate</span></div>
+    <div class="stat"><b>${done.length ? avg + '%' : 'nimic încă'}</b><span>scor mediu, ultima încercare</span></div>
+    <div class="stat"><b>${store.sessions.length}</b><span>simulări terminate</span></div></div>
+    <h2 class="rnd">Pe runde</h2>
+    <div class="rows">${rounds.map(r => `<div class="row"><span class="id">${r.d}/${r.n}</span><div class="t">${esc(r.name)}${r.avg !== null ? `<div class="b"><span class="${r.avg < 60 ? 'low' : ''}" style="width:${r.avg}%"></span></div>` : '<small>neexersată</small>'}</div><span class="p">${r.avg !== null ? r.avg + '%' : '–'}</span></div>`).join('')}</div>
+    <h2 class="rnd">Simulări terminate</h2>
+    ${store.sessions.length ? `<div class="scroll"><table><thead><tr><th>Data</th><th>Mod</th><th>Întrebări</th><th>Scor</th></tr></thead><tbody>${store.sessions.slice().reverse().map(s => `<tr><td>${esc(s.date)}</td><td>${esc({ full: 'Completă', weak: 'Puncte slabe', custom: 'Selecție' }[s.mode] || s.mode)}</td><td>${esc(s.n)}</td><td>${esc(s.avg)}%</td></tr>`).join('')}</tbody></table></div>` : '<p class="empty">Nicio simulare terminată încă. Rezultatele rămân salvate doar în acest browser.</p>'}
+    <p style="margin-top:28px"><button id="wipe">Șterge tot progresul</button><span id="cf"></span></p>`;
+  $('#wipe').onclick = () => {
+    $('#cf').innerHTML = '<span class="confirm">Sigur? Nu se poate anula. <button class="pri" id="yes">Da, șterge</button><button id="no">Renunță</button></span>';
+    $('#yes').onclick = () => { store = { scores: {}, sessions: [], session: null }; save(); resetClock(); renderProg(); };
+    $('#no').onclick = () => { $('#cf').innerHTML = ''; };
+  };
+}
+
+// ----- routing
+const views = ['simulare', 'intrebari', 'rol', 'progres'];
+function show(v) {
+  if (!views.includes(v)) v = 'simulare';
+  views.forEach(x => { $('#v-' + x).hidden = x !== v; });
+  document.querySelectorAll('nav a').forEach(a => {
+    if (a.dataset.v === v) a.setAttribute('aria-current', 'page'); else a.removeAttribute('aria-current');
+  });
+  if (v === 'simulare') renderStage();
+  if (v === 'intrebari') renderBank();
+  if (v === 'progres') renderProg();
+}
+document.querySelectorAll('nav a').forEach(a => a.addEventListener('click', () => { if (location.hash === '#' + a.dataset.v) show(a.dataset.v); }));
+$('#v-rol').innerHTML = DATA.intro;
+$('#v-rol').querySelectorAll('table').forEach(t => { const w = document.createElement('div'); w.className = 'scroll'; t.replaceWith(w); w.appendChild(t); });
+$('#q').addEventListener('input', renderBank);
+$('#mode').addEventListener('change', e => { build(e.target.value); renderStage(); });
+$('#restart').addEventListener('click', () => { build($('#mode').value); renderStage(); });
+if (store.session && ['full', 'weak'].includes(store.session.mode)) $('#mode').value = store.session.mode;
+window.addEventListener('hashchange', () => show(location.hash.slice(1)));
+show(location.hash.slice(1));
+}
+</script>
+</body>
+</html>
